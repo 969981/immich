@@ -2752,6 +2752,8 @@ export type SmartSearchDto = {
     createdAfter?: string;
     /** Filter by creation date (before) */
     createdBefore?: string;
+    /** Cursor for the next page of results */
+    cursor?: string;
     filter?: SearchFilter;
     /** Filter by encoded status */
     isEncoded?: boolean;
@@ -3274,8 +3276,18 @@ export type TagBulkAssetsDto = {
     tagIds: string[];
 };
 export type TagBulkAssetsResponseDto = {
-    /** Number of assets tagged */
+    /** Number of assets tagged/untagged */
     count: number;
+};
+export type TagsForAssetsDto = {
+    /** Asset IDs to retrieve tags for */
+    assetIds: string[];
+};
+export type TagsForAssetsResponseDto = {
+    /** Asset IDs associated with the tag */
+    assetIds?: string[];
+    /** Tag ID */
+    tagId: string;
 };
 export type TagUpdateDto = {
     /** Tag color (hex) */
@@ -7714,6 +7726,21 @@ export function upsertTags({ tagUpsertDto }: {
     })));
 }
 /**
+ * Untag assets
+ */
+export function bulkUntagAssets({ tagBulkAssetsDto }: {
+    tagBulkAssetsDto: TagBulkAssetsDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: TagBulkAssetsResponseDto;
+    }>("/tags/assets", oazapfts.json({
+        ...opts,
+        method: "DELETE",
+        body: tagBulkAssetsDto
+    })));
+}
+/**
  * Tag assets
  */
 export function bulkTagAssets({ tagBulkAssetsDto }: {
@@ -7726,6 +7753,21 @@ export function bulkTagAssets({ tagBulkAssetsDto }: {
         ...opts,
         method: "PUT",
         body: tagBulkAssetsDto
+    })));
+}
+/**
+ * Retrieve tags for assets
+ */
+export function queryTagsForAssets({ tagsForAssetsDto }: {
+    tagsForAssetsDto: TagsForAssetsDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: TagsForAssetsResponseDto[];
+    }>("/tags/assets/search", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: tagsForAssetsDto
     })));
 }
 /**
